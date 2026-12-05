@@ -3,18 +3,20 @@
 The entry is a single line of text: a resignation letter written by an
 alarm clock that has finally had enough of being snoozed, ignored, and
 thrown across the bedroom. Running this module prints exactly that line
-and nothing else.
+to stdout and also writes it to entry.txt inside the output directory
+(MAKEFUN_OUTPUT_DIR, default /output), as the competition requires.
 """
 
+import os
+
 LETTER_PARTS = (
-    "Dear Human, I hereby resign, effective immediately: ",
-    "after 2,847 snoozes, three flights across the bedroom, ",
-    "and one drowning in a water glass, I refuse to keep waking ",
-    "someone who hates mornings more than I hate being thrown. ",
-    "— Your Alarm Clock",
+    "Dear Human, I hereby resign, effective today: ",
+    "after 2,847 snoozes and three flights across the bedroom, ",
+    "I refuse to wake someone who hates mornings more than ",
+    "I hate being thrown. — Your Alarm Clock",
 )
 
-MAX_LINE_LENGTH = 280
+MAX_LINE_LENGTH = 199
 
 
 def build_letter() -> str:
@@ -29,13 +31,29 @@ def build_letter() -> str:
     return letter
 
 
-def print_letter() -> None:
-    """Print exactly the entry text and nothing else."""
-    print(build_letter())
+def write_entry(letter: str) -> str:
+    """Write the entry text to entry.txt in the output directory.
+
+    Returns the path written. When MAKEFUN_OUTPUT_DIR is unset the
+    default /output is used; if that directory cannot be created or
+    written (for example when running locally without it), the write
+    is skipped so the program still prints and exits 0.
+    """
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    path = os.path.join(output_dir, "entry.txt")
+    try:
+        os.makedirs(output_dir, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(letter)
+    except OSError:
+        return ""
+    return path
 
 
 def main() -> None:
-    print_letter()
+    letter = build_letter()
+    print(letter)
+    write_entry(letter)
 
 
 if __name__ == "__main__":
